@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaOps AI — Autonomous Water Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#FDF8F0] text-[#262335] p-6 font-sans">
+  <!-- Top Header -->
+  <header class="max-w-7xl mx-auto bg-white border-2 border-[#262335] rounded-2xl p-5 shadow-[4px_4px_0px_#262335] flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+      <div class="bg-[#C1F0DB] border-2 border-[#262335] px-3 py-2 rounded-xl text-2xl font-black">💧</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-extrabold tracking-tight">AquaOps AI</h1>
+          <span class="bg-[#FFEEB3] border border-[#262335] text-xs font-extrabold px-2.5 py-0.5 rounded-full">
+            5-AGENT LANGGRAPH ENGINE
+          </span>
+        </div>
+        <p class="text-sm text-[#5C586E] font-medium">
+          Detect Earlier. Investigate with Evidence. Act with Accountability.
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Scenario Buttons -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-[#5C586E] mr-1">
+        Live Demo Scenarios:
+      </span>
+      <button onclick="triggerScenario('overnight_leak')" class="bg-[#FFCFB8] hover:bg-[#ffbda0] border-2 border-[#262335] font-bold text-sm px-3.5 py-2 rounded-xl shadow-[2px_2px_0px_#262335] cursor-pointer">
+        1. Midnight Leak
+      </button>
+      <button onclick="triggerScenario('tank_overflow')" class="bg-[#FFD6E0] hover:bg-[#ffc2d1] border-2 border-[#262335] font-bold text-sm px-3.5 py-2 rounded-xl shadow-[2px_2px_0px_#262335] cursor-pointer">
+        2. Tank Overflow
+      </button>
+      <button onclick="triggerScenario('sensor_fault')" class="bg-[#E1D3FA] hover:bg-[#d2bef8] border-2 border-[#262335] font-bold text-sm px-3.5 py-2 rounded-xl shadow-[2px_2px_0px_#262335] cursor-pointer">
+        3. Faulty Sensor
+      </button>
+      <button onclick="resetDemo()" class="bg-[#FDF8F0] hover:bg-[#efe8dc] border-2 border-[#262335] font-bold text-sm px-3 py-2 rounded-xl shadow-[2px_2px_0px_#262335] cursor-pointer">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto space-y-6">
+    <!-- KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-[#C1F0DB] border-2 border-[#262335] rounded-2xl p-4 shadow-[3px_3px_0px_#262335]">
+        <p class="text-xs font-extrabold uppercase">Live Campus Flow</p>
+        <p id="kpi-flow" class="text-3xl font-black mt-1">-- L/hr</p>
+        <p class="text-xs font-semibold mt-1">Across 4 Monitored Zones</p>
+      </div>
+      <div class="bg-[#FFEEB3] border-2 border-[#262335] rounded-2xl p-4 shadow-[3px_3px_0px_#262335]">
+        <p class="text-xs font-extrabold uppercase">Active Investigation</p>
+        <p id="kpi-anomaly" class="text-xl font-black mt-1">All Systems Normal</p>
+        <p id="kpi-zone" class="text-xs font-semibold mt-1">Trigger a scenario above</p>
+      </div>
+      <div class="bg-[#FFCFB8] border-2 border-[#262335] rounded-2xl p-4 shadow-[3px_3px_0px_#262335]">
+        <p class="text-xs font-extrabold uppercase">Quantified Event Loss</p>
+        <p id="kpi-loss" class="text-3xl font-black mt-1">0 L</p>
+        <p id="kpi-cost" class="text-xs font-semibold mt-1">Deterministic Python Math</p>
+      </div>
+      <div class="bg-[#E1D3FA] border-2 border-[#262335] rounded-2xl p-4 shadow-[3px_3px_0px_#262335]">
+        <p class="text-xs font-extrabold uppercase">Cumulative Water Saved</p>
+        <p id="kpi-saved" class="text-3xl font-black mt-1">14,200 L</p>
+        <p class="text-xs font-semibold mt-1">Post-Repair Verified Savings</p>
+      </div>
+    </section>
+
+    <!-- Chart + Live Zone Cards -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white border-2 border-[#262335] rounded-2xl p-5 shadow-[4px_4px_0px_#262335]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-extrabold">Baseline vs. Observed Flow Telemetry (L/hr)</h2>
+          <span id="status-badge" class="hidden text-xs font-bold bg-[#FFEEB3] px-2.5 py-1 rounded-full border border-[#262335]">
+            Running 5 LangGraph Agents...
+          </span>
+        </div>
+        <div class="h-64">
+          <canvas id="flowChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-[#262335] rounded-2xl p-5 shadow-[4px_4px_0px_#262335]">
+        <h2 class="text-lg font-extrabold mb-3">Live Zone Telemetry</h2>
+        <div id="zones-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 5-Agent Investigation Panel -->
+    <section id="investigation-section" class="hidden bg-white border-2 border-[#262335] rounded-2xl p-6 shadow-[4px_4px_0px_#262335]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <span id="inv-badge" class="bg-[#E1D3FA] border border-[#262335] text-xs font-extrabold px-3 py-1 rounded-full"></span>
+          <h2 id="inv-title" class="text-xl font-black mt-2"></h2>
+        </div>
+        <div id="approval-box"></div>
+      </div>
+      <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+    </section>
+
+    <!-- Verified Audit Trail -->
+    <section id="audit-section" class="hidden bg-white border-2 border-[#262335] rounded-2xl p-5 shadow-[4px_4px_0px_#262335]">
+      <h2 class="text-lg font-extrabold mb-3">Verified Audit & Closure History</h2>
+      <div id="audit-container" class="space-y-2"></div>
+    </section>
+  </main>
+
+  <script>
+    let chartInstance = null;
+
+    function renderChart(series) {
+      const ctx = document.getElementById("flowChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: series.map(s => s.time),
+          datasets: [
+            {
+              label: "Expected Baseline (L/hr)",
+              data: series.map(s => s.baseline),
+              borderColor: "#43AA8B",
+              backgroundColor: "#43AA8B",
+              borderWidth: 3,
+              tension: 0.25
+            },
+            {
+              label: "Observed Telemetry (L/hr)",
+              data: series.map(s => s.actual),
+              borderColor: "#F27D66",
+              backgroundColor: "#F27D66",
+              borderWidth: 3,
+              tension: 0.25
+            }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderDashboard(data) {
+      const liveFlow = data.zones.reduce((sum, z) => sum + Math.max(0, z.flow_lph), 0);
+      document.getElementById("kpi-flow").textContent = liveFlow.toLocaleString() + " L/hr";
+      document.getElementById("kpi-saved").textContent = data.total_saved_litres.toLocaleString() + " L";
+
+      const inv = data.active_investigation;
+      const invSec = document.getElementById("investigation-section");
+
+      if (inv) {
+        document.getElementById("kpi-anomaly").textContent = inv.agent1_monitoring.anomaly_type.replaceAll("_", " ");
+        document.getElementById("kpi-zone").textContent = "Zone: " + inv.zone;
+        document.getElementById("kpi-loss").textContent = inv.agent3_impact.excess_litres.toLocaleString() + " L";
+        document.getElementById("kpi-cost").textContent = `Est. Cost: ₹${inv.agent3_impact.estimated_cost_inr} (Deterministic)`;
+      } else {
+        document.getElementById("kpi-anomaly").textContent = "All Systems Normal";
+        document.getElementById("kpi-zone").textContent = "Trigger a scenario above";
+        document.getElementById("kpi-loss").textContent = "0 L";
+        document.getElementById("kpi-cost").textContent = "Deterministic Python Math";
+        invSec.classList.add("hidden");
+      }
+
+      // Render Zones
+      const zonesEl = document.getElementById("zones-container");
+      zonesEl.innerHTML = data.zones.map(z => {
+        const alert = z.status !== "Normal";
+        return `
+          <div class="p-3 rounded-xl border-2 border-[#262335] flex items-center justify-between ${alert ? 'bg-[#FFCFB8]' : 'bg-[#FDF8F0]'}">
+            <div>
+              <p class="font-extrabold text-sm">${z.name}</p>
+              <p class="text-xs text-[#5C586E] font-semibold">Tank: ${z.tank_pct}% • Base: ${z.baseline_lph} L/hr</p>
+            </div>
+            <div class="text-right">
+              <p class="font-black text-base">${z.flow_lph} L/hr</p>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white border border-[#262335]">${z.status}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      renderChart(data.chart_series);
+
+      // Render 5-Agent Investigation
+      if (inv) {
+        invSec.classList.remove("hidden");
+        document.getElementById("inv-badge").textContent = `LANGGRAPH MULTI-AGENT TRACE • ${inv.scenario_id}`;
+        document.getElementById("inv-title").textContent = `Autonomous Investigation: ${inv.zone}`;
+
+        const appBox = document.getElementById("approval-box");
+        if (inv.status === "AWAITING_APPROVAL") {
+          appBox.innerHTML = `<button onclick="approveWorkOrder()" class="bg-[#C1F0DB] hover:bg-[#a6e7ca] border-2 border-[#262335] font-extrabold px-5 py-3 rounded-xl shadow-[3px_3px_0px_#262335] cursor-pointer">✅ Approve & Dispatch Team (HITL)</button>`;
+        } else {
+          appBox.innerHTML = `<div class="bg-[#C1F0DB] border-2 border-[#262335] font-extrabold px-4 py-2.5 rounded-xl">🛡️ Approved & Post-Repair Verified</div>`;
+        }
+
+        const a1 = inv.agent1_monitoring;
+        const a2 = inv.agent2_diagnostic;
+        const a3 = inv.agent3_impact;
+        const a4 = inv.agent4_planning;
+        const a5 = inv.agent5_verification;
+
+        document.getElementById("agents-grid").innerHTML = `
+          <div class="bg-[#FFEEB3] border-2 border-[#262335] rounded-xl p-4">
+            <p class="text-xs font-black uppercase">1. Monitoring</p>
+            <p class="font-bold text-sm mt-2">${a1.summary}</p>
+            <p class="text-xs font-extrabold mt-2 bg-white border border-[#262335] inline-block px-2 py-0.5 rounded">Deviation: ${a1.deviation_pct}%</p>
+          </div>
+          <div class="bg-[#FFCFB8] border-2 border-[#262335] rounded-xl p-4">
+            <p class="text-xs font-black uppercase">2. Diagnostic (Gemini)</p>
+            <p class="font-extrabold text-sm mt-2">${a2.primary_hypothesis}</p>
+            <ul class="text-xs mt-2 space-y-1 list-disc pl-4 font-medium">
+              ${(a2.evidence_cited || []).map(e => `<li>${e}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="bg-[#C1F0DB] border-2 border-[#262335] rounded-xl p-4">
+            <p class="text-xs font-black uppercase">3. Impact (Python Math)</p>
+            <p class="text-xl font-black mt-2">${a3.excess_litres.toLocaleString()} L</p>
+            <p class="text-xs font-bold">Cost Impact: ₹${a3.estimated_cost_inr}</p>
+            <p class="text-[11px] font-semibold mt-2 bg-white border border-[#262335] p-1.5 rounded">${a3.formula_used}</p>
+          </div>
+          <div class="bg-[#E1D3FA] border-2 border-[#262335] rounded-xl p-4">
+            <p class="text-xs font-black uppercase">4. Decision & Plan</p>
+            <p class="text-xs font-extrabold mt-2">Team: ${a4.assigned_team}</p>
+            <p class="text-xs font-bold text-[#5C586E] mt-0.5">SLA: ${a4.sla_deadline}</p>
+            <p class="text-xs font-semibold mt-2">${a4.recommended_action}</p>
+            <ul class="text-[11px] mt-2 space-y-1 list-disc pl-4 font-medium">
+              ${(a4.checklist || []).map(item => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="bg-[#FFD6E0] border-2 border-[#262335] rounded-xl p-4">
+            <p class="text-xs font-black uppercase">5. Verification Gate</p>
+            <p class="text-xs font-extrabold mt-2">Confidence: ${a5.confidence_score}</p>
+            <div class="mt-2 space-y-1">
+              ${a5.audit_checks.map(c => `<p class="text-[11px] font-bold">${c.passed ? '✅' : '⚠️'} ${c.check}</p>`).join("")}
+            </div>
+            <p class="text-[11px] font-bold mt-2 bg-white border border-[#262335] p-1.5 rounded">${a5.gate_decision}</p>
+          </div>
+        `;
+      }
+
+      // Render Audit Trail
+      const audSec = document.getElementById("audit-section");
+      if (data.audit_logs.length > 0) {
+        audSec.classList.remove("hidden");
+        document.getElementById("audit-container").innerHTML = data.audit_logs.map(log => `
+          <div class="bg-[#FDF8F0] border border-[#262335] rounded-xl px-4 py-2.5 flex flex-wrap justify-between items-center text-sm">
+            <span class="font-extrabold">[${log.timestamp}] ${log.zone} (${log.scenario})</span>
+            <span class="font-medium text-[#5C586E]">${log.action}</span>
+            <span class="bg-[#C1F0DB] border border-[#262335] font-extrabold text-xs px-2.5 py-1 rounded-full">${log.outcome} • ${log.litres_accounted} L</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function fetchDashboard() {
+      const res = await fetch("/api/dashboard");
+      renderDashboard(await res.json());
+    }
+
+    async function triggerScenario(name) {
+      document.getElementById("status-badge").classList.remove("hidden");
+      try {
+        const res = await fetch(`/api/simulate/${name}`, { method: "POST" });
+        renderDashboard(await res.json());
+      } finally {
+        document.getElementById("status-badge").classList.add("hidden");
+      }
+    }
+
+    async function approveWorkOrder() {
+      const res = await fetch("/api/approve", { method: "POST" });
+      renderDashboard(await res.json());
+    }
+
+    async function resetDemo() {
+      const res = await fetch("/api/reset", { method: "POST" });
+      renderDashboard(await res.json());
+    }
+
+    fetchDashboard();
+  </script>
+</body>
+</html>
